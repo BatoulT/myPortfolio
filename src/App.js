@@ -1,64 +1,17 @@
-import React from "react";
-import emailjs from 'emailjs-com';
 import { motion } from "framer-motion";
-import "./App.css"; // We'll add animations here
+import { useState } from "react";
+import { FaBars, FaTimes } from "react-icons/fa";
+import { FaPhone, FaLinkedin, FaInstagram, FaLaptopCode, FaMobileAlt, FaServer } from "react-icons/fa";
+import { FaWhatsapp } from "react-icons/fa";
+import { MdEmail } from "react-icons/md";
+import emailjs from 'emailjs-com';
 
-// Animation settings
-const fadeInUp = (delay = 0) => ({
-  initial: { opacity: 0, y: 50 },
-  whileInView: { opacity: 1, y: 0 },
-  transition: { delay, duration: 0.8, ease: "easeOut" },
-  viewport: { once: true, amount: 0.2 }
-});
-
-const projects = [
-  {
-    title: "E-Commerce Website",
-    description: "Full-stack store with Laravel backend and React frontend.",
-    tech: ["React", "Laravel", "MySQL"],
-    link: "#"
-  },
-  {
-    title: "Chat System",
-    description: "Real-time chat with WebSocket and message seen status.",
-    tech: ["Laravel", "SQL Server", "WebSockets"],
-    link: "#"
-  },
-  {
-    title: "Learning Platform",
-    description: "E-learning website with courses, lessons, and dashboards.",
-    tech: ["React", "Laravel", "MySQL"],
-    link: "#"
-  }
-];
-
-export default function App() {
-  const [activeSection, setActiveSection] = React.useState('home');
-
-  React.useEffect(() => {
-    const sectionIds = ['home', 'about', 'projects', 'skills', 'contact'];
-    const handleScroll = () => {
-      const scrollY = window.scrollY;
-      let found = 'home';
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el) {
-          const top = el.offsetTop - 80; // account for nav height
-          if (scrollY >= top) {
-            found = id;
-          }
-        }
-      }
-      setActiveSection(found);
-    };
-    window.addEventListener('scroll', handleScroll);
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  const [form, setForm] = React.useState({ name: '', email: '', message: '' });
-  const [sending, setSending] = React.useState(false);
-  const [sent, setSent] = React.useState(false);
+export default function Home() {
+  const [navOpen, setNavOpen] = useState(false);
+  // Contact form state
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
 
   const handleFormChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -69,14 +22,14 @@ export default function App() {
     setSending(true);
     setSent(false);
     emailjs.send(
-      'service_jjvic9n',
-      'template_23g6fbs',
+      'service_jjvic9n', // Replace with your EmailJS service ID
+      'template_23g6fbs', // Replace with your EmailJS template ID
       {
         from_name: form.name,
         from_email: form.email,
         message: form.message,
       },
-      'DiNXhwXV0nXutKtCa'
+      'DiNXhwXV0nXutKtCa' // Replace with your EmailJS user ID
     )
       .then(() => {
         setSending(false);
@@ -89,476 +42,356 @@ export default function App() {
         alert('Failed to send message. Please try again.');
       });
   };
-  // Mobile nav state
-  const [navOpen, setNavOpen] = React.useState(false);
-  const navItems = [
-    { label: "Home", href: "#home", id: "home" },
-    { label: "About Us", href: "#about", id: "about" },
-    { label: "Projects", href: "#projects", id: "projects" },
-    { label: "Skills", href: "#skills", id: "skills" },
-    { label: "Contact", href: "#contact", id: "contact" },
-  ];
   return (
-    <div className="bg-gray-900 text-white font-sans scroll-smooth">
-      {/* Animated Navigation Bar */}
+    <div className="text-white font-sans min-h-screen">
+      {/* Animated Navbar */}
       <motion.nav
-        initial={{ y: -60, opacity: 0 }}
+        initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-        className="fixed top-0 left-0 w-full bg-gray-900 bg-opacity-90 z-20 shadow-md"
+        transition={{ duration: 1 }}
+        className="fixed top-0 left-0 w-full px-2 sm:px-4 md:px-10 py-3 sm:py-4 md:py-6 backdrop-blur-lg from-gray-900 to-blue-900/80 shadow-lg z-50 flex flex-col md:flex-row justify-between items-center gap-2 md:gap-0"
       >
-        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <span className="text-xl font-bold text-purple-400">Our Portfolio</span>
-          {/* Desktop Nav */}
-          <ul className="hidden md:flex space-x-8 text-lg">
-            {navItems.map((item) => (
-              <motion.li
-                key={item.label}
-                whileHover={{ scale: 1.1, color: "#a855f7" }}
-                className="transition"
+        <div className="w-full flex justify-between items-center">
+          <h1 className="text-xl sm:text-2xl font-bold text-blue-400 ml-5">MyPortfolio</h1>
+          <ul className="hidden sm:flex gap-4 sm:gap-8 font-medium">
+            {["home", "about", "skills", "projects", "contact"].map((section) => (
+              <li
+                key={section}
+                className="cursor-pointer hover:text-blue-400 transition-colors capitalize"
+                onClick={() => document.getElementById(section).scrollIntoView({ behavior: "smooth" })}
               >
-                <a
-                  href={item.href}
-                  className={`hover:text-purple-400 transition ${activeSection === item.id ? 'text-purple-400 font-bold' : ''}`}
-                  onClick={() => setNavOpen(false)}
-                >
-                  {item.label}
-                </a>
-              </motion.li>
+                {section}
+              </li>
             ))}
           </ul>
-          {/* Hamburger Icon for Mobile */}
-          <button
-            className="md:hidden flex items-center px-2 py-1 border border-purple-400 rounded text-purple-400 focus:outline-none"
-            onClick={() => setNavOpen(!navOpen)}
-            aria-label="Toggle navigation"
-          >
-            <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-            </svg>
+          {/* Mobile Nav Toggle */}
+          <button className="sm:hidden text-2xl text-blue-400 mr-10" onClick={() => setNavOpen(!navOpen)}>
+            {navOpen ? <FaTimes /> : <FaBars />}
           </button>
         </div>
         {/* Mobile Nav Menu */}
         {navOpen && (
-          <div className="md:hidden bg-gray-900 bg-opacity-95 absolute top-full left-0 w-full shadow-lg z-30">
-            <ul className="flex flex-col items-center py-4 space-y-4 text-lg">
-              {navItems.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href={item.href}
-                    className={`block px-4 py-2 rounded hover:bg-purple-700 hover:text-white transition ${activeSection === item.id ? 'bg-purple-700 text-white font-bold' : 'text-purple-400'}`}
-                    onClick={() => setNavOpen(false)}
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <ul className="flex flex-col gap-4 font-medium w-full bg-gray-900/95 rounded-lg mt-2 p-4 sm:hidden">
+            {["home", "about", "skills", "projects", "contact"].map((section) => (
+              <li
+                key={section}
+                className="cursor-pointer hover:text-blue-400 transition-colors capitalize text-lg"
+                onClick={() => {
+                  setNavOpen(false);
+                  document.getElementById(section).scrollIntoView({ behavior: "smooth" });
+                }}
+              >
+                {section}
+              </li>
+            ))}
+          </ul>
         )}
       </motion.nav>
 
       {/* Home Section */}
       <section
         id="home"
-        className="h-screen flex flex-col justify-center items-center text-center px-4 animated-gradient relative overflow-hidden"
+        className="flex items-center justify-center min-h-screen px-2 sm:px-4 md:px-20 sm:pt-32 md:pt-24 relative"
+        style={{
+          backgroundImage: `linear-gradient(rgba(20,20,40,0.85), rgba(20,20,40,0.85)), url('/assets/bg-coding.jpg')`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+        }}
       >
-        {/* Animated Programming Languages Floating */}
-        <span
-          style={{
-            position: "absolute",
-            top: "10%",
-            left: "15%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim0 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-          JavaScript
-        </span>
-        <span
-          style={{
-            position: "absolute",
-            top: "30%",
-            left: "80%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim1 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-          Python
-        </span>
-        <span
-          style={{
-            position: "absolute",
-            top: "60%",
-            left: "20%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim2 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-          PHP
-        </span>
-        <span
-          style={{
-            position: "absolute",
-            top: "80%",
-            left: "60%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim3 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-          SQL
-        </span>
-        <span
-          style={{
-            position: "absolute",
-            top: "60%",
-            left: "80%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim4 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-          HTML
-        </span>
-        <span
-          style={{
-            position: "absolute",
-            top: "20%",
-            left: "90%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim5 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-          CSS
-        </span>
-        <span
-          style={{
-            position: "absolute",
-            top: "75%",
-            left: "35%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim6 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-          React
-        </span>
-        <span
-          style={{
-            position: "absolute",
-            top: "40%",
-            left: "10%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim7 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-          Laravel
-        </span>
-
-         <span
-          style={{
-            position: "absolute",
-            top: "20%",
-            left: "50%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim8 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-          MySQL
-        </span>
-
-        <span
-          style={{
-            position: "absolute",
-            top: "80%",
-            left: "10%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim9 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-         Java
-        </span>
-
-        <span
-          style={{
-            position: "absolute",
-            top: "85%",
-            left: "85%",
-            color: "#a19e87ff",
-            fontWeight: "bold",
-            fontSize: "1.5rem",
-            opacity: 0.25,
-            pointerEvents: "none",
-            animation: "swim10 3s linear infinite alternate",
-            zIndex: 0,
-            fontFamily: "'Fira Mono', 'Consolas', 'Menlo', 'Monaco', monospace"
-          }}
-        >
-         MongoDB
-        </span>
-
-        <motion.h1 className="text-5xl font-bold text-white drop-shadow-lg" {...fadeInUp(0)}>
-          Turning Ideas into Interactive Realities
-        </motion.h1>
-        <motion.p
-          className="mt-4 text-gray-100 max-w-lg drop-shadow-md"
-          {...fadeInUp(0.3)}
-        >
-          A full-stack web developers passionate about building sleek, scalable, and user-focused websites from front-end polish to back-end power. Let's turn ideas into impact.
-        </motion.p>
-
-        <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 1 }}
-                  className="mt-6 space-x-4 relative"
-                >
-   <button
-      className="px-6 py-3 border border-purple-600 rounded-lg hover:bg-purple-700 transition"
-      type="button"
-      onClick={() => {
-        const el = document.getElementById('contact');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }}
-    >
-      Contact Us
-    </button>
-    <button
-      className="px-6 py-3 bg-purple-600 rounded-lg hover:bg-purple-700 transition"
-      type="button"
-      onClick={() => {
-        const el = document.getElementById('projects');
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }}
-    >
-      View Projects
-    </button>
-
-                </motion.div>
-      </section>
-
-      {/* About Section (Parallax) */}
-      <section
-        id="about"
-        className="py-20 px-6 bg-gray-800 bg-fixed bg-cover flex flex-col items-center justify-center"
-      >
-        <motion.h2 className="text-3xl font-bold text-center mb-10" {...fadeInUp(0)}>
-          About Us
-        </motion.h2>
-        <div className="grid md:grid-cols-1 gap-10 max-w-5xl w-full items-center justify-center text-center">
-          <motion.div className="bg-gray-700 p-6 rounded-lg shadow-lg flex justify-center items-center mx-auto" {...fadeInUp(0)}>
-            <p className="text-gray-300 mt-3">
-              We are a team of developers specialized in React, Laravel, and MySQL, with experts experienced in .NET, SQL Server, and APIs integration.
-            </p>
+        <div className="w-full max-w-lg md:w-1/2 flex flex-col gap-6 z-10 items-center text-center justify-center">
+          <motion.h1
+            initial={{ opacity: 0, x: -50 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 1 }}
+            className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight text-center"
+          >
+            Turning <span className="text-blue-400">Ideas</span><br /> into Interactive <span className="text-blue-400">Reality</span>
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.5, duration: 1 }}
+            className="text-lg sm:text-base md:text-lg text-gray-300 text-center"
+          >
+            I’m <span className="text-blue-400 font-semibold">[Your Name]</span>, a <span className="font-medium">Full Stack Developer</span>
+          </motion.p>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 1 }}
+          >
+            <button
+              className="px-4 sm:px-6 py-2 sm:py-3 border border-blue-600 rounded-lg hover:bg-blue-700 transition w-full md:w-auto"
+              onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
+            >
+              Get in Touch
+            </button>
           </motion.div>
         </div>
       </section>
 
-      {/* Projects Section with Flip Cards */}
-      <section id="projects" className="py-20 px-6">
-        <motion.h2 className="text-3xl font-bold text-center mb-10" {...fadeInUp(0)}>
-          Our Projects
-        </motion.h2>
-        <div className="grid md:grid-cols-3 gap-10 max-w-5xl mx-auto">
-          {projects.map((project, index) => (
-            <div key={index} className="flip-card">
-              <div className="flip-card-inner">
-                {/* Front */}
-                <div className="flip-card-front bg-gray-800 p-6 rounded-lg flex flex-col justify-center">
-                  <h3 className="text-xl font-semibold">{project.title}</h3>
-                  <p className="text-gray-300 mt-3">{project.description}</p>
-                </div>
-                {/* Back */}
-                <div className="flip-card-back p-6 rounded-lg flex flex-col justify-center text-black" style={{ backgroundColor: '#a855f7' }}>
-                  <p className="font-bold mb-3">Tech Stack:</p>
-                  <ul>
-                    {project.tech.map((t, i) => <li key={i}>{t}</li>)}
-                  </ul>
-                  <a href={project.link} className="mt-4 inline-block px-4 py-2 rounded-lg bg-white text-purple-700 font-semibold shadow hover:bg-purple-600 hover:text-white transition duration-300">
-                    View Project
-                  </a>
-                </div>
+  {/* About Section */}
+  <section id="about" className="bg-gray-900 pt-28 sm:pt-32 md:pt-48 pb-8 md:pb-20 px-2 sm:px-4 md:px-10 min-h-screen">
+        <motion.div
+          className="max-w-6xl mx-auto flex flex-col-reverse md:flex-row gap-10 md:gap-10"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+          viewport={{ once: true }}
+        >
+          {/* Left Side: Vertical line with dots and skills */}
+          <motion.div
+            className="md:w-1/2 flex flex-row items-center justify-start gap-4 sm:gap-6 md:gap-10 pl-6 sm:pl-6 md:pl-15"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.2 }}
+            viewport={{ once: true }}
+          >
+            {/* Vertical line with dots */}
+            <div className="flex flex-col items-center mr-8">
+              <span className="w-1 h-16 bg-blue-500"></span>
+              <span className="w-2 h-2 bg-blue-500 rounded-full mt-2"></span>
+              <span className="w-1 h-16 bg-blue-500  mt-2"></span>
+              <span className="w-2 h-2 bg-blue-500 rounded-full mt-2"></span>
+              <span className="w-1 h-16 bg-blue-500 mt-2"></span>
+            </div>
+            {/* Skills List */}
+            <div className="flex flex-col gap-12 sm:gap-8 md:gap-12">
+              <div className="flex items-center gap-4">
+                <FaLaptopCode className="text-4xl text-white" />
+                <span className="text-lg text-white">Website Development</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <FaMobileAlt className="text-4xl text-white" />
+                <span className="text-lg text-white">App Development</span>
+              </div>
+              <div className="flex items-center gap-4">
+                <FaServer className="text-4xl text-white" />
+                <span className="text-lg text-white">Website Hosting</span>
               </div>
             </div>
-          ))}
+          </motion.div>
+
+          {/* About & Stats Right Side */}
+          <motion.div
+            className="md:w-1/2 flex flex-col justify-center items-start mt-6 md:mt-0"
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.4 }}
+            viewport={{ once: true }}
+          >
+            <motion.h2
+              className="text-3xl font-bold text-white mb-6 text-center md:text-left w-full flex justify-center md:justify-start"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7 }}
+              viewport={{ once: true }}
+            >
+              About Me
+            </motion.h2>
+            <motion.p
+              className="text-gray-300 mb-8 text-center md:text-left"
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.2 }}
+              viewport={{ once: true }}
+            >
+              I started my software journey from photography. Through that, I learned to love the process of creating from scratch.
+              Since then, this has led me to software development as it fulfills my love for learning and building things.
+            </motion.p>
+            <div className="flex gap-4 sm:gap-8 md:gap-12 mt-4 flex-wrap">
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-bold text-white">120 <span className="text-red-500">+</span></span>
+                <span className="text-gray-400 mt-2 text-sm">Completed Projects</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-bold text-white">95 <span className="text-red-500">%</span></span>
+                <span className="text-gray-400 mt-2 text-sm">Client Satisfaction</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <span className="text-3xl font-bold text-white">10 <span className="text-red-500">+</span></span>
+                <span className="text-gray-400 mt-2 text-sm">Years of Experience</span>
+              </div>
+            </div>
+          </motion.div>
+  </motion.div>
+      </section>
+
+      {/* Skills Section (Animated) */}
+      <motion.section
+        id="skills"
+        className="bg-gradient-to-r from-gray-900 to-blue-900 py-10 sm:py-16 md:py-24 px-2 sm:px-4 md:px-10"
+        initial={{ opacity: 0, y: 60 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        transition={{ duration: 1 }}
+        viewport={{ once: true }}
+      >
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-2xl sm:text-4xl font-bold text-white mb-8 sm:mb-12 text-center">Skills</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6 md:gap-10">
+            {/* Skill Card 1 */}
+            <motion.div className="bg-gray-800 rounded-xl shadow-lg p-8 flex flex-col items-center" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.1 }} viewport={{ once: true }}>
+              <FaLaptopCode className="text-blue-400 text-5xl mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">Frontend Development</h3>
+              <p className="text-gray-300 text-center mb-4">HTML, CSS, JavaScript, React</p>
+              <div className="w-full bg-gray-700 rounded-full h-3 mb-2">
+                <div className="bg-blue-400 h-3 rounded-full" style={{ width: '90%' }}></div>
+              </div>
+              <span className="text-blue-400 font-bold">Expert</span>
+            </motion.div>
+            {/* Skill Card 2 */}
+            <motion.div className="bg-gray-800 rounded-xl shadow-lg p-8 flex flex-col items-center" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.2 }} viewport={{ once: true }}>
+              <FaServer className="text-blue-400 text-5xl mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">Backend Development</h3>
+              <p className="text-gray-300 text-center mb-4">Node.js, Express, APIs, Databases</p>
+              <div className="w-full bg-gray-700 rounded-full h-3 mb-2">
+                <div className="bg-blue-400 h-3 rounded-full" style={{ width: '80%' }}></div>
+              </div>
+              <span className="text-blue-400 font-bold">Advanced</span>
+            </motion.div>
+            {/* Skill Card 3 */}
+            <motion.div className="bg-gray-800 rounded-xl shadow-lg p-8 flex flex-col items-center" initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, delay: 0.3 }} viewport={{ once: true }}>
+              <FaMobileAlt className="text-blue-400 text-5xl mb-4" />
+              <h3 className="text-xl font-semibold text-white mb-2">Mobile & UI Design</h3>
+              <p className="text-gray-300 text-center mb-4">Responsive Design, Figma, UX/UI</p>
+              <div className="w-full bg-gray-700 rounded-full h-3 mb-2">
+                <div className="bg-blue-400 h-3 rounded-full" style={{ width: '70%' }}></div>
+              </div>
+              <span className="text-blue-400 font-bold">Intermediate</span>
+            </motion.div>
+          </div>
         </div>
+      </motion.section>
+
+      {/* Projects Section */}
+  <section id="projects" className="pt-8 sm:pt-12 md:pt-24 pb-8 md:pb-20 px-2 sm:px-4 md:px-6 bg-gray-900 flex flex-col items-center justify-center">
+        <motion.div
+          className="flex flex-col items-center mb-10 text-center"
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7 }}
+          viewport={{ once: true }}
+        >
+          <motion.h2 className="text-4xl font-bold text-center" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1 }}>
+            Projects
+          </motion.h2>
+          <div className="flex flex-col items-center mt-5">
+            <span className="w-0.5 h-10 bg-blue-500 mx-auto"></span>
+            <span className="w-1 h-1 bg-blue-500 rounded-full mt-1 mx-auto"></span>
+          </div>
+  </motion.div>
+  <motion.div
+    className="max-w-5xl w-full mx-auto flex flex-col md:flex-row gap-4 sm:gap-6 md:gap-12 items-center justify-center mt-4 sm:mt-6 md:mt-10 text-center"
+    initial={{ opacity: 0, y: 30 }}
+    whileInView={{ opacity: 1, y: 0 }}
+    transition={{ duration: 0.7, delay: 0.2 }}
+    viewport={{ once: true }}
+  >
+          {/* Left: Project Card */}
+          <div className="bg-transparent flex-1 min-w-[220px] sm:min-w-[300px] text-center">
+            <h3 className="text-2xl font-semibold text-white mb-4 text-center">E-Learning Website</h3>
+            <div className="flex flex-wrap gap-3 mb-4 justify-center">
+              <span className="bg-gray-800 text-gray-200 px-3 py-1 rounded-full text-sm font-semibold">React</span>
+              <span className="bg-gray-800 text-gray-200 px-3 py-1 rounded-full text-sm font-semibold">Laravel</span>
+              <span className="bg-gray-800 text-gray-200 px-3 py-1 rounded-full text-sm font-semibold">MySQL</span>
+           </div> 
+            <p className="text-gray-300 mb-6 max-w-md mx-auto text-center">
+              Used components of Javascript to implement basic data structures through the game of Battleship. Used a terminal to display ships and tracked where ships are hit or missed.
+            </p>
+            <div className="flex gap-4 justify-center w-full">
+              <a href="#" className="bg-blue-500 text-white px-6 py-2 rounded-lg font-semibold shadow hover:bg-blue-600 transition">Live Demo</a>
+              <a href="#" className="bg-gray-800 text-white px-6 py-2 rounded-lg font-semibold shadow hover:bg-gray-700 transition flex items-center gap-2">
+                View project <span className="text-lg">↗</span>
+              </a>
+            </div>
+          </div>
+          {/* Right: Terminal Screenshot Placeholder with gray rectangle background */}
+          <div className="flex-1 flex justify-center items-center min-w-[220px] sm:min-w-[300px] relative">
+            <div className="absolute top-8 left-8 w-full max-w-md h-full bg-gray-800 rounded-lg opacity-60 z-0"></div>
+            <div className="bg-black rounded-lg shadow-lg p-6 w-full max-w-md text-green-200 text-xs font-mono relative z-10">
+              <div>
+                Hit!<br />
+                Enter a location to strike i.e., 'A2' from A-J and 0-9<br />
+                F2<br />
+                Miss!<br />
+                F1<br />
+                Miss!<br />
+                E3<br />
+                Hit!<br />
+                Enter a location to strike i.e., 'A2' from A-J and 0-9<br />
+                D3<br />
+                Hit!<br />
+                You sunk a Cruiser. There are 4 ships left!
+              </div>
+            </div>
+          </div>
+        </motion.div>
       </section>
 
       {/* Contact Section */}
-      <section id="contact" className="py-20 px-6 bg-gray-800">
-        <motion.h2 className="text-3xl font-bold text-center mb-10" {...fadeInUp(0)}>
-          Contact Us
-        </motion.h2>
-        <motion.form
-          className="max-w-xl mx-auto grid gap-4"
-          {...fadeInUp(0.3)}
-          onSubmit={sendEmail}
-        >
-          <input
-            type="text"
-            name="name"
-            placeholder="Your Name"
-            className="p-3 rounded bg-gray-700 border border-gray-600"
-            value={form.name}
-            onChange={handleFormChange}
-            required
-          />
-          <input
-            type="email"
-            name="email"
-            placeholder="Your Email"
-            className="p-3 rounded bg-gray-700 border border-gray-600"
-            value={form.email}
-            onChange={handleFormChange}
-            required
-          />
-          <textarea
-            name="message"
-            placeholder="Your Message"
-            className="p-3 rounded bg-gray-700 border border-gray-600"
-            rows="5"
-            value={form.message}
-            onChange={handleFormChange}
-            required
-          ></textarea>
-          <button className="bg-purple-400 text-black px-6 py-2 rounded-lg font-semibold hover:bg-purple-500" disabled={sending}>
-            {sending ? 'Sending...' : 'Send Message'}
-          </button>
-          {sent && <p className="text-green-400 mt-2">Message sent successfully!</p>}
-        </motion.form>
-      </section>
-
-      {/* Footer */}
-      <footer className="p-5 bg-gray-900 text-center text-gray-500">
-        © {new Date().getFullYear()} Our Dev Team. All rights reserved.
-        <div className="flex flex-col items-center mt-3">
-          <div className="flex space-x-6 items-center">
-            {/* WhatsApp Icon and Phone */}
-            <a href="https://wa.me/96176788532" target="_blank" rel="noopener noreferrer" className="flex items-center text-green-400 hover:text-green-500 transition">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 32 32" fill="currentColor">
-                <path d="M16 3C9.373 3 4 8.373 4 15c0 2.385.668 4.637 1.934 6.627L4 29l7.627-1.934A12.96 12.96 0 0016 27c6.627 0 12-5.373 12-12S22.627 3 16 3zm0 22c-1.98 0-3.91-.58-5.563-1.668l-.397-.25-4.527 1.148 1.148-4.527-.25-.397A9.96 9.96 0 016 15c0-5.514 4.486-10 10-10s10 4.486 10 10-4.486 10-10 10zm5.363-7.227c-.294-.147-1.74-.857-2.01-.955-.27-.099-.468-.147-.666.147-.198.294-.764.955-.937 1.153-.173.198-.345.223-.639.075-.294-.147-1.242-.457-2.367-1.457-.875-.781-1.465-1.743-1.638-2.037-.173-.294-.018-.452.13-.599.134-.133.294-.346.441-.519.147-.173.196-.294.294-.489.099-.198.05-.37-.025-.519-.075-.147-.666-1.611-.912-2.207-.241-.579-.487-.5-.666-.51-.173-.008-.37-.01-.568-.01-.198 0-.519.075-.792.37-.272.294-1.04 1.016-1.04 2.479 0 1.462 1.065 2.877 1.213 3.075.147.198 2.099 3.205 5.08 4.367.711.306 1.264.489 1.697.625.713.227 1.362.195 1.875.118.572-.085 1.74-.711 1.987-1.398.247-.687.247-1.276.173-1.398-.073-.122-.267-.198-.561-.346z" />
-              </svg>
-              <span className="text-gray-300">+961 76 788 532</span>
-            </a>
-            {/* Gmail Icon and Email */}
-            <a href="mailto:tradbatoul1@gmail.com" className="flex items-center text-red-400 hover:text-red-500 transition">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 mr-2" viewBox="0 0 32 32" fill="currentColor">
-                <path d="M27 7H5c-1.104 0-2 .896-2 2v14c0 1.104.896 2 2 2h22c1.104 0 2-.896 2-2V9c0-1.104-.896-2-2-2zm0 2v2.382l-11 7.326-11-7.326V9h22zm0 14H5V12.618l11 7.326 11-7.326V23z" />
-              </svg>
-              <span className="text-gray-300">tradbatoul1@gmail.com</span>
-            </a>
+  <section id="contact" className="py-8 sm:py-10 md:py-20 px-2 sm:px-4 md:px-6 bg-gradient-to-r from-gray-900 to-blue-900 flex items-center justify-center min-h-screen">
+    <motion.div
+  className="max-w-6xl w-full mx-auto flex flex-col md:flex-row gap-6 sm:gap-8 md:gap-16 items-center justify-center"
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.7 }}
+      viewport={{ once: true }}
+    >
+      {/* Left Side: Heading, Description, Contact Info */}
+  <div className="md:w-1/2 w-full flex flex-col justify-center items-start text-white px-2 sm:px-4 md:px-0 mb-6 md:mb-0">
+        <h2 className="text-4xl font-bold mb-4">Contact Us</h2>
+        <p className="text-lg mb-6 text-gray-200 max-w-md">Not sure what you need? The team will be happy to listen to you and suggest ideas you hadn't considered!</p>
+        <div className="flex flex-col gap-4 mt-4">
+          <div className="flex items-center gap-3">
+            <MdEmail className="text-xl" />
+            <a href="mailto:tradbatoul1@gmail.com" className="hover:underline text-white">tradbatoul1@gmail.com</a>
+          </div>
+          <div className="flex items-center gap-3">
+            <FaWhatsapp className="text-xl text-white" />
+            <a href="https://wa.me/96176788532" target="_blank" rel="noreferrer" className="hover:underline text-white">(+961) 76 788 532</a>
+          </div>
+          <div className="flex items-center gap-3">
+            <FaLinkedin className="text-xl" />
+            <a href="https://www.linkedin.com/in/yourprofile" target="_blank" rel="noreferrer" className="hover:underline text-white">LinkedIn Profile</a>
           </div>
         </div>
+      </div>
+      {/* Right Side: Form Card */}
+      <div className="md:w-1/2 w-full flex justify-center items-center">
+        <form className="bg-white rounded-2xl shadow-lg p-4 sm:p-8 w-full max-w-lg flex flex-col gap-4 sm:gap-6" onSubmit={sendEmail}>
+          <h3 className="text-xl sm:text-2xl font-bold text-gray-800 mb-2">We'd love to hear from you!<br /><span className="font-normal text-base sm:text-lg">Let's get in touch</span></h3>
+          <div className="grid grid-cols-2 gap-2 sm:gap-4">
+            <input type="text" name="name" placeholder="First Name" className="p-2 sm:p-3 rounded border border-gray-300 text-black" value={form.name} onChange={handleFormChange} required />
+            <input type="text" name="lastname" placeholder="Last Name" className="p-2 sm:p-3 rounded border border-gray-300 text-black" value={form.lastname || ''} onChange={handleFormChange} />
+          </div>
+          <div className="grid grid-cols-1 gap-2 sm:gap-4">
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"><MdEmail /></span>
+              <input type="email" name="email" placeholder="example@gmail.com" className="pl-10 p-2 sm:p-3 rounded border border-gray-300 w-full text-black" value={form.email} onChange={handleFormChange} required />
+            </div>
+          </div>
+          <textarea name="message" placeholder="Your Message" className="p-2 sm:p-3 rounded border border-gray-300 w-full text-black" rows="4" value={form.message} onChange={handleFormChange} required></textarea>
+          <button className="bg-blue-800 text-white px-4 sm:px-6 py-2 rounded-lg font-semibold hover:bg-blue-600 transition w-full md:w-auto" disabled={sending}>
+            {sending ? 'Sending...' : 'Send Message'}
+          </button>
+           {sent && <p className="text-green-400 mt-2">Message sent successfully!</p>}
+        </form>
+      </div>
+  </motion.div>
+  </section>
+      {/* Footer Section */}
+  <footer className="w-full bg-gray-900 text-gray-300 py-6 px-4 flex flex-col sm:flex-row items-center justify-between border-t border-gray-800">
+        <div className="text-center sm:text-left w-full sm:w-auto mb-2 sm:mb-0">
+          &copy; {new Date().getFullYear()} MyPortfolio. All rights reserved.
+        </div>
+        <div className="flex gap-4 justify-center sm:justify-end w-full sm:w-auto">
+          <a href="mailto:tradbatoul1@gmail.com" className="hover:text-blue-400" title="Email"><MdEmail /></a>
+          <a href="https://wa.me/96176788532" target="_blank" rel="noreferrer" className="hover:text-blue-400" title="WhatsApp"><FaWhatsapp /></a>
+          <a href="https://www.linkedin.com/in/yourprofile" target="_blank" rel="noreferrer" className="hover:text-blue-400" title="LinkedIn"><FaLinkedin /></a>
+          <a href="https://www.instagram.com/yourprofile" target="_blank" rel="noreferrer" className="hover:text-blue-400" title="Instagram"><FaInstagram /></a>
+        </div>
       </footer>
-
-      {/* Add keyframes for swimming animation */}
-      <style>
-        {`
-          @keyframes swim0 {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-40px) scale(1.1) rotate(-8deg); }
-          }
-          @keyframes swim1 {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(35px) scale(1.1) rotate(7deg); }
-          }
-          @keyframes swim2 {
-            0% { transform: translateX(0) scale(1); }
-            100% { transform: translateX(40px) scale(1.1) rotate(10deg); }
-          }
-          @keyframes swim3 {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-30px) scale(1.1) rotate(-6deg); }
-          }
-          @keyframes swim4 {
-            0% { transform: translateX(0) scale(1); }
-            100% { transform: translateX(-40px) scale(1.1) rotate(-10deg); }
-          }
-          @keyframes swim5 {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(40px) scale(1.1) rotate(8deg); }
-          }
-          @keyframes swim6 {
-            0% { transform: translateX(0) scale(1); }
-            100% { transform: translateX(-35px) scale(1.1) rotate(-7deg); }
-          }
-          @keyframes swim7 {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-35px) scale(1.1) rotate(7deg); }
-          }
-            @keyframes swim8 {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-35px) scale(1.1) rotate(7deg); }
-          }
-             @keyframes swim9 {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-35px) scale(1.1) rotate(10deg); }
-          }
-
-            @keyframes swim10 {
-            0% { transform: translateY(0) scale(1); }
-            100% { transform: translateY(-35px) scale(1.1) rotate(-10deg); }
-          }
-        `}
-      </style>
     </div>
   );
 }
